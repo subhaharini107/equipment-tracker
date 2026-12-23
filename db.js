@@ -10,5 +10,5 @@ db.exec(`
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
 `);
-    console.log("Db ready");
-    module.export=db;
+console.log("Db ready");
+module.exports=db;
