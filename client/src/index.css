@@ -1,20 +1,168 @@
-body { margin: 0; font-family: system-ui, sans-serif; background: #f3f6f9; color: #14263a; }
-main { max-width: 900px; margin: 0 auto; padding: 24px; }
-h1 { background: #0b2d52; color: #fff; padding: 20px; border-radius: 12px; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f6f9;
+  color: #14263a;
+}
 
-form { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-input, select, button { font: inherit; padding: 10px 14px; border: 1px solid #c5ced9; border-radius: 8px; }
-input { flex: 1; min-width: 160px; }
-button { cursor: pointer; background: #fff; color: #14263a; }
-form button:not([type="button"]) { background: #14467a; color: #fff; }
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
 
-.table-box { overflow-x: auto; background: #fff; border-radius: 12px; }
-table { width: 100%; border-collapse: collapse; text-align: left; }
-th, td { padding: 12px 16px; border-bottom: 1px solid #dde3ea; }
-td button { margin-right: 8px; }
+h1 {
+  background: #0b2d52;
+  color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+}
 
-.badge { padding: 4px 12px; border-radius: 99px; font-size: 14px; white-space: nowrap; }
-.Available { background: #dcf2e3; color: #14592e; }
-.InUse { background: #dbe9fb; color: #14467a; }
-.Maintenance { background: #fbeccb; color: #6e4600; }
-.Faulty { background: #fbdede; color: #8c1c1c; }
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid #c5ced9;
+  border-radius: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 160px;
+}
+
+button {
+  cursor: pointer;
+  background: #fff;
+  color: #14263a;
+}
+
+form button:not([type="button"]) {
+  background: #14467a;
+  color: #fff;
+}
+
+.table-box {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #dde3ea;
+}
+
+td button {
+  margin-right: 8px;
+}
+
+.badge {
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.Available {
+  background: #dcf2e3;
+  color: #14592e;
+}
+
+.InUse {
+  background: #dbe9fb;
+  color: #14467a;
+}
+
+.Maintenance {
+  background: #fbeccb;
+  color: #6e4600;
+}
+
+.Faulty {
+  background: #fbdede;
+  color: #8c1c1c;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  background: #0b2d52;
+  border-radius: 12px;
+}
+
+header h1 {
+  margin: 0;
+  padding: 0;
+  font-size: 26px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.cards div {
+  background: #fff;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.cards strong {
+  display: block;
+  font-size: 28px;
+}
+
+.danger {
+  color: #8c1c1c;
+}
+
+.auth {
+  max-width: 360px;
+  margin: 60px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #0b2d5222;
+  text-align: center;
+}
+
+.auth h1 {
+  font-size: 24px;
+  margin: 0;
+}
+
+.auth form {
+  flex-direction: column;
+}
+
+.auth input {
+  flex: none;
+}
+
+.auth .link {
+  border: 0;
+  background: none;
+  color: #14467a;
+  text-decoration: underline;
+}

@@ -1,6 +1,6 @@
-const {DatabaseSync}=require('node:sqlite');
+const { DatabaseSync } = require('node:sqlite');
 
-const db=new DatabaseSync('equipment.db');
+const db = new DatabaseSync('equipment.db');
 db.exec(`
     CREATE TABLE IF NOT EXIsTS equipment(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -10,5 +10,13 @@ db.exec(`
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
 `);
-console.log("Db ready");
-module.exports=db;
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    username TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL
+  )
+`);
+try {
+    db.exec("ALTER TABLE users ADD COLUMN name TEXT NOT NULL DEFAULT ''");
+} catch { }
+module.exports = db;
