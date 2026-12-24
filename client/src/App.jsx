@@ -1,122 +1,90 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from 'react';
 
-function App() {
-  const [count, setCount] = useState(0)
+const STATUSES = ['Available', 'In Use', 'Maintenance', 'Faulty'];
+const EMPTY = { name: '', type: '', status: 'Available' };
+
+export default function App() {
+  const [items, setItems] = useState([]);
+  const [form, setForm] = useState(EMPTY);
+  const [editId, setEditId] = useState(null); // null = adding
+  const [error, setError] = useState('');
+
+  async function load() {
+    const res = await fetch('/equipment');
+    setItems(await res.json());
+  }
+
+  useEffect(() => {
+    load();
+    const ws = new WebSocket('ws://localhost:3000');
+    ws.onmessage = load;
+    return () => ws.close();
+  }, []);
+
+  function reset() {
+    setForm(EMPTY);
+    setEditId(null);
+    setError('');
+  }
+
+  async function save(e) {
+    e.preventDefault(); // stop page reload
+    const res = await fetch(editId ? `/equipment/${editId}` : '/equipment', {
+      method: editId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(form)
+    });
+    if (!res.ok) return setError((await res.json()).error);
+    reset();
+    load();
+  }
+
+  function edit(item) {
+    setEditId(item.id);
+    setForm({ name: item.name, type: item.type, status: item.status });
+  }
+
+  async function remove(id) {
+    if (!window.confirm('Delete this equipment?')) return;
+    await fetch(`/equipment/${id}`, { method: 'DELETE' });
+    load();
+  }
+
+  const change = e => setForm({ ...form, [e.target.name]: e.target.value });
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main>
+      <h1>Equipment Tracker</h1>
 
-      <div className="ticks"></div>
+      <form onSubmit={save}>
+        <input name="name" placeholder="Name" value={form.name} onChange={change} />
+        <input name="type" placeholder="Type" value={form.type} onChange={change} />
+        <select name="status" value={form.status} onChange={change}>
+          {STATUSES.map(s => <option key={s}>{s}</option>)}
+        </select>
+        <button>{editId ? 'Update' : 'Add'}</button>
+        {editId && <button type="button" onClick={reset}>Cancel</button>}
+      </form>
+      {error && <p style={{ color: 'red' }}>{error}</p>}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Type</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {items.map(item => (
+            <tr key={item.id}>
+              <td>{item.name}</td>
+              <td>{item.type}</td>
+              <td>{item.status}</td>
+              <td>
+                <button onClick={() => edit(item)}>Edit</button>
+                <button onClick={() => remove(item.id)}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </main>
+  );
 }
-
-export default App
