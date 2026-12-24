@@ -66,7 +66,7 @@ export default function App() {
         {editId && <button type="button" onClick={reset}>Cancel</button>}
       </form>
       {error && <p style={{ color: 'red' }}>{error}</p>}
-
+<div className="table-box">
       <table>
         <thead>
           <tr><th>Name</th><th>Type</th><th>Status</th><th>Actions</th></tr>
@@ -76,8 +76,9 @@ export default function App() {
             <tr key={item.id}>
               <td>{item.name}</td>
               <td>{item.type}</td>
-              <td>{item.status}</td>
               <td>
+                <span className={'badge ' + item.status.replace(' ', '')}>{item.status}</span>
+              </td>              <td>
                 <button onClick={() => edit(item)}>Edit</button>
                 <button onClick={() => remove(item.id)}>Delete</button>
               </td>
@@ -85,6 +86,7 @@ export default function App() {
           ))}
         </tbody>
       </table>
+      </div>
     </main>
   );
 }
