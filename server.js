@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('./db');
+const { WebSocketServer } = require('ws');
 
 const app = express();
 app.use(express.json());
@@ -25,6 +26,7 @@ app.post('/equipment', (req, res) => {
         .run(name.trim(), type.trim(), status);
     const item = db.prepare('SELECT * FROM equipment WHERE id=?')
         .get(result.lastInsertRowid);
+    broadcast();
     res.status(201).json(item);
 })
 //edit items
@@ -42,6 +44,7 @@ app.put('/equipment/:id', (req, res) => {
         return res.status(404).json({ error: 'Equipment not found' });
     }
     const item = db.prepare('SELECT * FROM equipment WHERE id = ?').get(req.params.id);
+    broadcast();
     res.json(item);
 })
 //delete item
@@ -52,8 +55,17 @@ app.delete('/equipment/:id', (req, res) => {
   if (result.changes === 0) {
     return res.status(404).json({ error: 'Equipment not found' });
   }
+  broadcast();
   res.status(204).end();
 });
-app.listen(3000, () => {
+const server=app.listen(3000, () => {
     console.log('Server running on http://localhost:3000');
 })
+const wss = new WebSocketServer({ server });
+function broadcast() {
+  for (const client of wss.clients) {
+    if (client.readyState === 1) {  
+      client.send(JSON.stringify({ type: 'changed' }));
+    }
+  }
+}
